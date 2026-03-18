@@ -205,3 +205,22 @@ const description = typeof tool.description === 'function'
 2. Place in appropriate directory based on scope
 3. Test with `/agents` command
 4. Verify tool permissions work correctly
+
+## Cursor Cloud specific instructions
+
+### Runtime
+- **Bun** is the primary runtime. Ensure `~/.bun/bin` is on `PATH` (`export PATH="$HOME/.bun/bin:$PATH"`).
+- The update script runs `bun install` automatically on VM startup.
+
+### Running the CLI
+- `bun run dev` (alias for `bun run ./src/entrypoints/cli.tsx --verbose`) launches the interactive REPL. It requires a TTY (raw mode); use a GUI terminal (e.g. Xfce Terminal) for interactive testing.
+- Non-interactive help: `bun run ./src/entrypoints/cli.tsx --help` (stdout may not flush immediately in background shells—redirect stderr separately or wait ~10 s).
+- The CLI enters an onboarding flow on first launch. To skip, ensure `~/.kode.json` exists with `{"hasCompletedOnboarding": true}`.
+
+### Known issues
+- `bun run typecheck` (tsc --noEmit) reports pre-existing type errors—this is the current state of the codebase and does not block builds or tests.
+- `bun run format:check` reports pre-existing formatting issues in ~78 files.
+- `@aws-sdk/client-bedrock-runtime` latest versions are incompatible with Bun's module resolution. The `package.json` `overrides` pin it to `3.797.0`. If the override is removed or the dep is updated, the CLI will crash at startup with a `.sc is not a function` error.
+
+### Standard commands reference
+See `package.json` `scripts` for the full list: `dev`, `build`, `clean`, `test`, `typecheck`, `format`, `format:check`.
