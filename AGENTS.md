@@ -205,3 +205,21 @@ const description = typeof tool.description === 'function'
 2. Place in appropriate directory based on scope
 3. Test with `/agents` command
 4. Verify tool permissions work correctly
+
+## Cursor Cloud specific instructions
+
+### Runtime
+- Bun is required (not pre-installed in Cloud VMs). Install with `curl -fsSL https://bun.sh/install | bash` then ensure `~/.bun/bin` is on `$PATH`.
+- Standard development commands are in `package.json` scripts section and above in this file.
+
+### Dependency override for Bun
+- The `@smithy/smithy-client` override in `package.json` is required. Without it, Bun's CJS module resolution incorrectly picks the root-level `@smithy/smithy-client@2.x` (from `@anthropic-ai/bedrock-sdk`) instead of the nested `@smithy/smithy-client@4.x` (required by `@aws-sdk/client-bedrock-runtime`), causing a `.sc() is not a function` crash at startup.
+
+### Interactive CLI caveats
+- `bun run dev` launches an interactive Ink (React-for-CLI) terminal UI that requires a real TTY with raw mode. It cannot run in non-TTY/headless environments; use the Desktop/terminal pane for manual testing.
+- First-run onboarding is interactive. To skip it, ensure `~/.kode.json` exists with `"hasCompletedOnboarding": true` and `"autoUpdaterStatus": "disabled"`.
+- Sending prompts requires at least one AI model configured via `/model` in the REPL. Without an API key, the CLI starts but throws "Model pointer 'main' is not configured" when you try to send a message.
+
+### Pre-existing code quality notes
+- `bun run typecheck` reports ~80 pre-existing type errors (not regressions).
+- `bun run format:check` reports ~78 pre-existing formatting issues.
